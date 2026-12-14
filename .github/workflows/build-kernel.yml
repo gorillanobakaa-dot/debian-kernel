@@ -55,7 +55,7 @@ jobs:
           python -m pip install -e ".fieldkit[test]"
           sudo apt-get update
           sudo apt-get install -y $(python -c "from fieldkit.build import kernel; print(' '.join(kernel.BUILD_DEPS))")
-          printf '{"kernel": {"workdir": "%s", "project": "%s"}}\n' "$KWORK" "$GITHUB_WORKSPACE" > .fieldkit/fieldkit.local.json
+          printf '{"kernel": {"workdir": "%s", "project": "%s", "version": "%s"}}\n' "$KWORK" "$GITHUB_WORKSPACE" "$KVER" > .fieldkit/fieldkit.local.json
           fieldkit doctor --for debian-kernel
 
       - name: The pipeline (kernel.org source checked against its sha256, patches, config, build, .deb and .rpm)
