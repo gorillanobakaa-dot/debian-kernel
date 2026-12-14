@@ -24,7 +24,7 @@ permissions:
 
 env:
   INPUT_VERSION: ${{ inputs.kernel_version }}
-  FIELDKIT_REF: 4c8326faf715d286e276aed79befbc83681d4180
+  FIELDKIT_REF: 890bd6c670931b3908575d910b85846dc0121567
   KWORK: ${{ github.workspace }}/../kernel-work
 
 jobs:
