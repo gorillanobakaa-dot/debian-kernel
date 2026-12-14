@@ -1,0 +1,32 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Shared files are present
+        run: |
+          for f in README.md PHILOSOPHY.md AGENTS.md; do test -s "$f" || { echo "missing $f"; exit 1; }; done
+      - name: Scripts parse
+        run: |
+          fail=0
+          for f in $(git ls-files '*.sh'); do bash -n "$f" || fail=1; done
+          for f in $(git ls-files '*.py'); do python -m py_compile "$f" || fail=1; done
+          exit $fail
