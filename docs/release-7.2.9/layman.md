@@ -1,139 +1,142 @@
-# Gorilla Unleashed 7.2.9 — the plain-language guide
+# Gorilla Unleashed kernel 7.2.9 — Gorilla Unleashed moves up to Linux 7.2.9, not yet started on real hardware
 
-## Should you run this
+**Date:** 2026-12-14
+**Previous version:** 7.1.2
 
-**Only if all of these are true:**
+---
 
-- your computer runs Debian or Ubuntu (use the `.deb` files), or Fedora or a similar system (use the `.rpm` files);
-- you can pick an older kernel from the menu that appears when the computer starts (called GRUB on most of these systems);
-- you accept that this kernel ignores some radio rules on purpose (described below).
+## Why this release exists
 
-**Wait, or do not run it, if:**
+This is the Gorilla Unleashed kernel moved from Linux 7.1.2 to Linux 7.2.9. The kernel is the program that lets every other program use the hardware. This one is set up for older laptops, the Sony VAIO SVE first, and removes limits that cost them speed, range and volume. Every change from 7.1.2 is still here; none was added or taken away. Twelve of the thirteen patches fitted exactly. The speaker patch had to be moved by hand because Linux added new lines around it. One dead setting was removed.
 
-- you need the laptop for work tomorrow and cannot afford an evening of trouble. This version has **not been started on a real laptop yet**. It was built and checked on a build machine in the cloud;
-- you must stay inside your country's radio rules (for example near an airport, or if your job depends on it);
-- you are not sure what the start-up menu is. Read "The off switch" first.
+## What you will notice
 
-## Worst case, honestly
+**Base Linux**
+- Before: Linux 7.1.2
+- After:  Linux 7.2.9
+- Affects: everyone
 
-The most likely bad outcome is that the computer does not finish starting with this kernel. You would see the start-up menu, choose the new kernel, and then the screen stops with text on it or goes black. Nothing is lost: you restart, choose your previous kernel in the start-up menu, and the computer is as it was. Your files are not touched by installing a kernel.
+**Speaker boost patch**
+- Before: It sat in its old place in the Linux sound code.
+- After:  It sits in the new layout. The changed lines are identical.
+- Affects: Sony VAIO owners
 
-The second risk is the radio. This kernel lets the Wi-Fi card use channels and power levels that your country may not allow, and it does not step back when it hears radar. In most homes nobody notices. Near an airport, a weather radar or a harbour, a Wi-Fi card that does not step back can disturb equipment that relies on that channel being quiet. Whether this is allowed where you live is a question for your local radio authority, not for this document.
+**One old build setting**
+- Before: A setting that no longer exists in Linux was listed and silently ignored.
+- After:  It is removed from the list. It did nothing in 7.1.2 either.
+- Affects: nobody
 
-## What data this touches
+## Deliberately not done
 
-- **What it changes:** the kernel itself, in the folder `/boot` and in `/lib/modules`. Installing it adds a new entry to the start-up menu. Your existing kernels stay.
-- **What it reads:** nothing of yours. A kernel does not read your documents; programs do.
-- **What it sends:** nothing. There is no code in this patch set that contacts anyone. The Wi-Fi and network changes make your connection behave differently; they do not send anything extra.
-- **Settings it changes on your machine:** none by itself. The kernel starts with different built-in values for the Wi-Fi and network. Your saved settings in other programs are not touched.
+- **linux-libc-dev and the kernel-headers RPM** — They replace the system's own userspace kernel headers, which can break other programs.
+- **Speed, battery and heat measurements** — They need a real laptop. Every such number is not measured.
+- **The ThinkPad and Dell patches** — They are carried but switched off, as in 7.1.2, because those drivers are not built.
 
-## Before you trust it
+## Privacy and security
 
-1. **Check the download is the one that was built.** Open a terminal (see "How to use this", step 1). Download the file `SHA256SUMS` from this page too, into the same folder. It lists a long code (a checksum) for every package this release carries, and the same list is printed on this page under "Package checksums". Type `sha256sum -c SHA256SUMS --ignore-missing` and press Enter. **Pass:** every file you downloaded is listed with `OK`. **Fail:** any line says `FAILED`; delete that file and do not install it.
-2. **Check the patches are the whole story.** On the project page, the folder `patches` holds every change made to Linux, 13 small files. The developer part of this page says how they were checked: applied to an untouched copy of Linux 7.2.9, they rebuild the shipped source files exactly. **Pass:** the developer part says "14 of 14" byte for byte. **Fail:** any other number; do not install.
-3. **After installing, check you are running it.** Restart, choose the new kernel, open a terminal, type `uname -r` and press Enter. **Pass:** it prints a name that starts with `7.2.9-unleashed.gorilla-eapd-bbr-`; the end of the name is the date and time of the build. **Fail:** it prints anything else; you are still on your old kernel, which is safe.
-4. **Ask whether it has been started on real hardware yet.** This page says it has not. If a later update to this page says the maintainer has booted it on the VAIO, that is the moment the main risk drops.
+Privacy is unchanged. Nothing in the patch set reads, sends or collects anything, and there is no telemetry. The Wi-Fi changes let the card use channels and power levels your country may not allow, and the kernel does not step back when it hears radar. Near an airport, a weather radar or a harbour this can disturb equipment. Whether it is allowed where you live is a question for your local radio authority.
 
-## The big picture
+## How to install
 
-Think of the kernel as the engine management computer of a car. The car (your laptop) has the same engine whatever the computer says. But the factory computer is set up to suit every country and every driver at once, so it holds the engine back: lower top speed, gentler throttle, a quieter exhaust. This kernel is a different engine map for one particular car. It lets the Wi-Fi card transmit as strongly as its own hardware allows, makes the network start fast instead of carefully, and drives the speakers a little harder.
+**Before you start:**
+- A computer running Debian or Ubuntu (use the .deb files) or Fedora or a similar system (use the .rpm files).
+- You can pick an older kernel from the start-up menu (GRUB) when the computer starts.
+- You accept that this kernel ignores some radio rules on purpose.
+- The package files and the file SHA256SUMS from this page are in your Downloads folder.
 
-Moving to Linux 7.2.9 is like the car maker releasing a newer base engine. The Gorilla changes were carried over one by one. Twelve fitted exactly where they were before. One, the speaker boost, had to be moved, because the maker had added new parts around it. The change itself is the same, line for line.
+**Step 1:** Open a terminal. On Ubuntu press the Super key, type Terminal and press Enter.
+✓ A window with a blinking cursor opens.
 
-## Key concepts
-
-| Word | What it means | Like… |
-|---|---|---|
-| Kernel | The program that runs first and lets every other program use the hardware. | The engine management computer in a car. |
-| Patch | A small file that lists exactly which lines of Linux were changed, and how. | A tailor's note: "take in 2 cm at the waist, let out 1 cm at the hem". |
-| Migration | Carrying the same changes from an older Linux to a newer one. | Moving the same alterations onto a new suit of the same design. |
-| Byte for byte | Two files are identical down to every single letter and space. | Two copies of a key that both open the same lock. |
-| Package (.deb, .rpm) | One file that holds the kernel and installs it in the right places. | A flat-pack box with the instructions inside. |
-| Checksum (sha256) | A long code calculated from a file; any change to the file changes the code. | The seal on a jar: broken means someone opened it. |
-| Start-up menu (GRUB) | The list of kernels you can choose from when the computer starts. | Choosing which key to use when a car has two. |
-| Regulatory rules | The limits a country puts on which radio channels and power Wi-Fi may use. | Speed limits that differ from country to country. |
-
-## How it works
-
-1. **The untouched Linux 7.2.9 was fetched.** Like buying the new suit off the rack before any alterations.
-2. **The old changes were tried on it.** Twelve of thirteen fitted exactly, the same way a tailor's note fits when the pattern did not change.
-3. **The one that did not fit was moved by hand.** Linux had added new lines around the speaker setting, so the change was placed at the same spot in the new layout. The changed lines are identical to before.
-4. **The result was checked against the old one.** Every patch changes exactly the same lines as on 7.1.2, and applying the patches to untouched Linux rebuilds every shipped file exactly, like a key that opens the lock both times.
-5. **The settings were applied and checked.** 248 settings must be on or off. All 248 were confirmed after Linux tidied the list. One old setting was removed because it no longer exists in Linux at all; it did nothing in 7.1.2 either.
-6. **The kernel was built and packed twice**, once for Debian and Ubuntu and once for Fedora-type systems. Both packs hold the same kernel.
-
-## Quirky things
-
-- **The ThinkPad and Dell changes are carried but switched off.** They are in the patch set, and they move with every update, but the settings this kernel is built with do not include those drivers. On a ThinkPad or a Dell they do nothing. This was already true for 7.1.2.
-- **The RPM and the .deb are not identical files.** Packing for Fedora-type systems re-stamped the kernel with a new build number and time. The working parts are the same; only that stamp differs.
-- **The packages on this page were built on GitHub's machines, from kernel.org's own copy of Linux.** That copy is checked against the code kernel.org publishes for it before anything is built. The first build of 7.2.9, made while moving the patches, used a copy of Linux from GitHub, because that machine could not reach kernel.org; the numbers measured on it are in the project's measurements file and say so.
-- **What this cannot do.** It cannot make a slow processor faster, add memory, or fix a failing disk. It does not make Wi-Fi faster if the router is the limit. It does not protect you from anything; it removes limits, it does not add guards. It has not been measured for speed, battery or heat on this version: every such number is "not measured".
-
-## What this means for you
-
-- **Battery:** not measured for 7.2.9. Stronger Wi-Fi transmission uses more power than weaker transmission.
-- **Processor and memory:** not measured.
-- **Speed:** not measured for 7.2.9.
-- **Privacy:** unchanged. Nothing in the patch set sends or collects anything.
-- **Internet data use:** unchanged by the kernel. Downloading the packages costs about 40 MB for the Debian pair (image and headers) or about 46 MB for the RPM trio (not measured as downloads: the sums of the measured file sizes in docs/VERIFIED_MEASUREMENTS.md).
-
-## The off switch
-
-Restart the computer. In the start-up menu, choose your previous kernel (on Ubuntu, under "Advanced options"). That is all it takes to go back; nothing is changed until you choose this kernel again.
-
-To remove it completely on Debian or Ubuntu, open a terminal and type the command below, then press Enter. It asks for your password.
-
-```bash
-sudo apt remove 'linux-image-7.2.9-unleashed*'
+**Step 2:** Go to the folder where your browser saved the downloads.
 ```
+cd ~/Downloads
+```
+✓ The prompt shows the Downloads folder.
 
-Without the start-up menu there would be no way back from a kernel that does not start, short of a rescue disk. That is why this guide asks you to check the menu works before installing.
+**Step 3:** Check each file against its checksum.
+```
+sha256sum -c SHA256SUMS --ignore-missing
+```
+✓ Each file you downloaded is followed by OK. If any line says FAILED, stop and delete that file.
 
-## How to use this
+**Step 4:** On Debian or Ubuntu, install the image and the headers (never linux-libc-dev). Type your password when asked.
+```
+sudo apt install ./linux-image-7.2.9-unleashed*.deb ./linux-headers-7.2.9-unleashed*.deb
+```
+✓ The last lines mention updating GRUB and no line starts with E:.
 
-1. Open a terminal. On Ubuntu, press the Super key (the one with the Windows logo), type `Terminal`, and press Enter. A window with a blinking cursor opens.
-2. Go to the folder where your browser saved the downloads. Type the line below and press Enter.
+**Step 5:** On Fedora and similar systems, install the RPM instead.
+```
+sudo dnf install ./kernel-7.2.9_unleashed*.x86_64.rpm
+```
+✓ dnf reports the package as installed.
 
-   ```bash
-   cd ~/Downloads
-   ```
+**Step 6:** Restart, choose the new kernel in the start-up menu, open a terminal and check the kernel name.
+```
+uname -r
+```
+✓ The name starts with 7.2.9-unleashed.gorilla-eapd-bbr-. Anything else means you are still on your old kernel, which is safe.
 
-3. Check each file, as in "Before you trust it", step 1. Type the line below and press Enter.
-
-   ```bash
-   sha256sum -c SHA256SUMS --ignore-missing
-   ```
-
-   **Pass:** each file you downloaded is followed by `OK`. **Fail:** any line says `FAILED`; stop here.
-4. On Debian or Ubuntu, install the image and the headers (never `linux-libc-dev`). Type the line below and press Enter, then type your password and press Enter.
-
-   ```bash
-   sudo apt install ./linux-image-7.2.9-unleashed*.deb ./linux-headers-7.2.9-unleashed*.deb
-   ```
-
-   **Pass:** the last lines mention updating GRUB and no line starts with `E:`. **Fail:** a line starting with `E:`; nothing was installed.
-5. On Fedora and similar systems, use the RPM instead. Type the line below and press Enter.
-
-   ```bash
-   sudo dnf install ./kernel-7.2.9_unleashed*.x86_64.rpm
-   ```
-
-6. Restart, choose the new kernel in the start-up menu, and check it as in "Before you trust it", step 3.
+**To go back:** Restart and choose your previous kernel in the start-up menu (on Ubuntu, under Advanced options). To remove this kernel on Debian or Ubuntu, type: sudo apt remove 'linux-image-7.2.9-unleashed*'. Your files are not touched by installing a kernel.
 
 ## If something goes wrong
 
-- **The screen stops with text on it, or goes black, after choosing the new kernel.** The kernel did not start on your machine. Hold the power button to switch off, start again, choose your previous kernel. Report what you saw to the maintainer on the project page.
-- **The new kernel is not in the start-up menu.** The install did not finish, or the menu is hidden. On Ubuntu, hold Shift (older machines) or tap Esc (newer machines) while starting to show it.
-- **Wi-Fi does not connect on the new kernel.** Choose your previous kernel. The Wi-Fi changes are made for Atheros cards (the AR9485 in the VAIO); other cards are not tested.
-- **`sha256sum` says "No such file or directory".** You are in the wrong folder, or the file name is different. Type `ls` and press Enter to see the files in the folder.
+**The screen stops with text on it, or goes black, after choosing the new kernel.**
+The kernel did not start on your machine. It has not been started on real hardware yet.
+What to do: Hold the power button to switch off, start again, choose your previous kernel, and report what you saw to the maintainer.
+Status: investigating
 
-## Glossary
+**The new kernel is not in the start-up menu.**
+The install did not finish, or the menu is hidden.
+What to do: On Ubuntu, hold Shift (older machines) or tap Esc (newer machines) while starting.
+Status: deferred
 
-- **Kernel:** the core program that lets all other programs use the computer's hardware.
-- **Patch:** a list of exact line changes made to a program's source.
-- **Package:** a single file that installs a program in the right places.
-- **Checksum:** a code calculated from a file, used to prove the file was not changed.
-- **GRUB:** the menu shown when a Linux computer starts, where you pick a kernel.
-- **Regulatory domain:** the set of radio rules for a country.
-- **Byte for byte:** identical in every character.
-- **Headers:** files some other programs need in order to build add-ons for this exact kernel.
+**Wi-Fi does not connect on the new kernel.**
+The Wi-Fi changes are made for Atheros cards such as the AR9485 in the VAIO. Other cards are not tested.
+What to do: Choose your previous kernel.
+Status: deferred
+
+**sha256sum says No such file or directory.**
+You are in the wrong folder, or the file name differs.
+What to do: Type ls and press Enter to see the files in the folder.
+Status: fixed in the guide
+
+## Common questions
+
+**Q: Should I install this today?**
+A: Only if you can pick an older kernel at start-up and accept the radio rules point. It has not been started on a real laptop yet, so wait for the maintainer to confirm it boots on the VAIO if you need the machine tomorrow.
+
+**Q: Will it touch my files?**
+A: No. Installing a kernel adds a start-up menu entry and files in /boot and /lib/modules. Your existing kernels stay.
+
+**Q: Is it faster or lighter on battery?**
+A: Not measured for 7.2.9. Stronger Wi-Fi transmission uses more power than weaker transmission.
+
+**Q: How big is the download?**
+A: About 40 MB for the Debian pair and about 46 MB for the RPM trio, from the measured file sizes in docs/VERIFIED_MEASUREMENTS.md.
+
+**Q: How do I know the files are the ones that were built?**
+A: Run the checksum command in the install steps. Every file you downloaded must show OK.
+
+## Bottom line
+
+This release carries every Gorilla change from 7.1.2 onto Linux 7.2.9 and removes one dead setting. The patches rebuild every shipped source file exactly, and all 248 required settings are confirmed. The packages were built on GitHub's machines from kernel.org's own copy of Linux, checked against kernel.org's published checksum. It has not been started on real hardware, and speed, battery and heat are not measured. The Debian and RPM kernels carry different build stamps, so they are not identical files. Keep your old kernel installed beside it and treat the first boot as a test.
+
+## Claim sources
+
+| Claim | Basis | Evidence |
+|-------|-------|----------|
+| Twelve of thirteen patches fitted exactly | 📄 stated in input | Twelve of thirteen fitted exactly |
+| Not started on real hardware | 📄 stated in input | has not been started on real hardware yet |
+| All 248 settings confirmed | 📄 stated in input | All 248 were confirmed |
+
+
+---
+**How to verify this document:**
+`📄 stated in input` — the model's phrasing of something your source text said.
+Find the matching line in the original to verify.
+`🤖 model inference` — the model's own judgment or synthesis. Treat as opinion,
+not measurement. Re-run on the same input and check whether specific numbers
+stay consistent between runs.
+
+*Auto-generated plain-language release notes.*
