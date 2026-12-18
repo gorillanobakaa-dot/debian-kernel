@@ -100,3 +100,4 @@ ASK FIRST. Unexpected peer activity: message that session and keep working.
 ## This project
 
 See `README.md`. Fix into the source with a test; a local patch is not a fix.
+Target machine: see PHILOSOPHY.md, The machine we build for.
